@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    body {
+      font-family: 'Google Sans', Arial, sans-serif;
+      padding: 20px;
+      margin: 0;
+      background: #f9fafb;
+    }
+    
+    .container {
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    
+    h2 {
+      color: #1f2937;
+      margin-bottom: 10px;
+      font-size: 22px;
+    }
+    
+    .info-box {
+      background: #dbeafe;
+      border-left: 4px solid #3b82f6;
+      padding: 12px;
+      margin: 15px 0;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #1e40af;
+    }
+    
+    .warning-box {
+      background: #fef3c7;
+      border-left: 4px solid #f59e0b;
+      padding: 12px;
+      margin: 15px 0;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #92400e;
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #374151;
+      font-size: 14px;
+    }
+    
+    select {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 14px;
+      background: white;
+    }
+    
+    select:focus {
+      outline: none;
+      border-color: #4db8a8;
+    }
+    
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 25px;
+    }
+    
+    button {
+      flex: 1;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .btn-primary {
+      background: #4db8a8;
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: #3a9688;
+    }
+    
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #374151;
+    }
+    
+    .btn-secondary:hover {
+      background: #d1d5db;
+    }
+    
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 20px;
+      color: #6b7280;
+    }
+    
+    .spinner {
+      border: 3px solid #f3f4f6;
+      border-top: 3px solid #4db8a8;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 10px;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>📦 Archive Year</h2>
+    
+    <div class="info-box">
+      <strong>What does archiving do?</strong><br>
+      Moves all transactions from the selected year to a separate "YYYY Archive" sheet. This keeps your main Income/Expenses sheets fast while preserving historical data.
+    </div>
+    
+    <div class="warning-box">
+      <strong>⚠️ Important:</strong><br>
+      • Cannot archive current year<br>
+      • Archived data becomes read-only<br>
+      • This action cannot be undone
+    </div>
+    
+    <div class="form-group">
+      <label for="yearSelect">Select Year to Archive:</label>
+      <select id="yearSelect">
+        <option value="">Loading years...</option>
+      </select>
+    </div>
+    
+    <div class="button-group">
+      <button class="btn-secondary" onclick="google.script.host.close()">Cancel</button>
+      <button class="btn-primary" onclick="archiveYear()">Archive Year</button>
+    </div>
+    
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <div>Archiving transactions...</div>
+    </div>
+  </div>
+
+  <script>
+    // Load available years on page load
+    window.onload = function() {
+      google.script.run
+        .withSuccessHandler(populateYears)
+        .withFailureHandler(showError)
+        .getArchivableYears();
+    };
+    
+    function populateYears(result) {
+      const select = document.getElementById('yearSelect');
+      
+      if (!result.success) {
+        select.innerHTML = '<option value="">Error loading years</option>';
+        alert('Error: ' + result.error);
+        return;
+      }
+      
+      if (result.years.length === 0) {
+        select.innerHTML = '<option value="">No years available to archive</option>';
+        return;
+      }
+      
+      select.innerHTML = '<option value="">-- Select a year --</option>';
+      result.years.forEach(year => {
+        const option = document.createElement('option');
+        option.value = year;
+        option.textContent = year;
+        select.appendChild(option);
+      });
+    }
+    
+    function archiveYear() {
+      const yearSelect = document.getElementById('yearSelect');
+      const year = parseInt(yearSelect.value);
+      
+      if (!year) {
+        alert('Please select a year to archive');
+        return;
+      }
+      
+      if (!confirm(`Archive all ${year} transactions?\n\nThis will:\n• Move ${year} data to a separate "${year} Archive" sheet\n• Remove ${year} transactions from Income/Expenses sheets\n• Make archived data read-only\n\nContinue?`)) {
+        return;
+      }
+      
+      document.getElementById('loading').style.display = 'block';
+      document.querySelector('.button-group').style.display = 'none';
+      
+      google.script.run
+        .withSuccessHandler(onArchiveSuccess)
+        .withFailureHandler(onArchiveError)
+        .archiveYear(year);
+    }
+    
+    function onArchiveSuccess(result) {
+      if (result.success) {
+        alert(`✅ Success!\n\n${result.year} archived successfully!\n\n${result.transactionCount} transactions moved:\n• ${result.incomeCount} income\n• ${result.expenseCount} expenses\n\nData is now in the "${result.year} Archive" sheet.`);
+        google.script.host.close();
+      } else {
+        document.getElementById('loading').style.display = 'none';
+        document.querySelector('.button-group').style.display = 'flex';
+        alert('Error: ' + result.error);
+      }
+    }
+    
+    function onArchiveError(error) {
+      document.getElementById('loading').style.display = 'none';
+      document.querySelector('.button-group').style.display = 'flex';
+      alert('System error: ' + error.message);
+    }
+    
+    function showError(error) {
+      alert('Error loading years: ' + error.message);
+    }
+  </script>
+</body>
+</html>

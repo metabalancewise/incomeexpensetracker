@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    body { 
+      font-family: Arial, sans-serif; 
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #4db8a8 0%, #3a9688 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .welcome-container {
+      max-width: 700px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      overflow: hidden;
+      margin: 20px;
+    }
+    
+    .welcome-header {
+      background: linear-gradient(135deg, #4db8a8 0%, #3a9688 100%);
+      color: white;
+      padding: 40px;
+      text-align: center;
+    }
+    .welcome-header h1 {
+      margin: 0 0 10px 0;
+      font-size: 32px;
+    }
+    .welcome-header .logo {
+      font-size: 64px;
+      margin-bottom: 10px;
+    }
+    .welcome-header p {
+      margin: 0;
+      opacity: 0.95;
+      font-size: 18px;
+    }
+    
+    .welcome-body {
+      padding: 40px;
+    }
+    
+    .step-list {
+      background: #f0fdf4;
+      border-left: 4px solid #4db8a8;
+      padding: 20px;
+      margin: 20px 0;
+      border-radius: 8px;
+    }
+    .step-list h3 {
+      margin: 0 0 15px 0;
+      color: #065f46;
+      font-size: 18px;
+    }
+    .step-list ol {
+      margin: 0;
+      padding-left: 20px;
+    }
+    .step-list li {
+      margin: 10px 0;
+      color: #047857;
+      line-height: 1.6;
+    }
+    
+    .features {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin: 20px 0;
+    }
+    .feature {
+      padding: 15px;
+      background: #f9fafb;
+      border-radius: 8px;
+      border: 2px solid #e5e7eb;
+    }
+    .feature .icon {
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+    .feature h4 {
+      margin: 0 0 5px 0;
+      color: #1f2937;
+      font-size: 15px;
+    }
+    .feature p {
+      margin: 0;
+      color: #6b7280;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    
+    .warning-box {
+      background: #fff7ed;
+      border: 2px solid #f7941d;
+      padding: 15px;
+      margin: 20px 0;
+      border-radius: 8px;
+    }
+    .warning-box h4 {
+      margin: 0 0 8px 0;
+      color: #92400e;
+      font-size: 15px;
+    }
+    .warning-box p {
+      margin: 0;
+      color: #92400e;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    
+    button {
+      width: 100%;
+      padding: 18px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 18px;
+      font-weight: 600;
+      margin-top: 10px;
+      transition: all 0.2s;
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #4db8a8 0%, #3a9688 100%);
+      color: white;
+    }
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #374151;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 30px;
+      display: none;
+    }
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #4db8a8;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 15px;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .loading-text {
+      color: #4db8a8;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .loading-steps {
+      margin-top: 15px;
+      font-size: 13px;
+      color: #6b7280;
+    }
+    
+    .hidden {
+      display: none;
+    }
+    
+    .branding {
+      text-align: center;
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 2px solid #e5e7eb;
+    }
+    .branding p {
+      margin: 5px 0;
+      color: #4db8a8;
+      font-weight: 600;
+    }
+    .branding a {
+      color: #4db8a8;
+      text-decoration: none;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="welcome-container">
+    <div class="welcome-header">
+      <div class="logo">💰</div>
+      <h1>Welcome to Your Income & Expense Tracker!</h1>
+      <p>Professional bookkeeping made simple for solopreneurs</p>
+    </div>
+    
+    <div class="welcome-body">
+      <div id="welcomeScreen">
+        <h2 style="text-align: center; color: #1f2937; margin-top: 0;">Let's Get You Set Up!</h2>
+        
+        <div class="features">
+          <div class="feature">
+            <div class="icon">➕</div>
+            <h4>Quick Entry</h4>
+            <p>Add transactions on the fly</p>
+          </div>
+          <div class="feature">
+            <div class="icon">📋</div>
+            <h4>Bulk Entry</h4>
+            <p>Enter multiple transactions at once</p>
+          </div>
+          <div class="feature">
+            <div class="icon">📥</div>
+            <h4>CSV Import</h4>
+            <p>Upload bank statements instantly</p>
+          </div>
+          <div class="feature">
+            <div class="icon">📊</div>
+            <h4>Smart Reports</h4>
+            <p>P&L, breakdowns, and details</p>
+          </div>
+        </div>
+        
+        <div class="step-list">
+          <h3>🚀 Setup Process (takes ~30 seconds)</h3>
+          <ol>
+            <li><strong>Click "Start Setup"</strong> below</li>
+            <li><strong>Grant permissions</strong> when prompted (required to create sheets and formulas)</li>
+            <li><strong>Wait for setup</strong> to complete (creates all sheets automatically)</li>
+            <li><strong>Enter your business info</strong> in the wizard</li>
+            <li><strong>Start tracking!</strong> Your dashboard will be ready to use</li>
+          </ol>
+        </div>
+        
+        <div class="warning-box">
+          <h4>⚠️ Authorization Required</h4>
+          <p>Google will ask you to authorize this script to access your spreadsheet. This is normal and required for the tracker to create sheets, formulas, and save your data. All data stays in YOUR Google Sheet - nothing is shared externally.</p>
+        </div>
+        
+        <button class="btn-primary" onclick="startSetup()">🚀 Start Setup</button>
+        <button class="btn-secondary" onclick="google.script.host.close()">I'll Do This Later</button>
+        
+        <div class="branding">
+          <p>Created by BalanceWise Books</p>
+          <a href="https://www.balancewisebooks.com" target="_blank">www.balancewisebooks.com</a>
+        </div>
+      </div>
+      
+      <div id="loadingScreen" class="loading hidden">
+        <div class="spinner"></div>
+        <div class="loading-text">Setting up your tracker...</div>
+        <div class="loading-steps" id="loadingSteps">
+          <div>✓ Creating sheets...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function startSetup() {
+      // Hide welcome screen, show loading
+      document.getElementById('welcomeScreen').style.display = 'none';
+      document.getElementById('loadingScreen').style.display = 'block';
+      document.getElementById('loadingScreen').classList.remove('hidden');
+      
+      let step = 0;
+      const steps = [
+        '✓ Creating sheets...',
+        '✓ Setting up Dashboard...',
+        '✓ Configuring formulas...',
+        '✓ Initializing categories...',
+        '✓ Almost done...'
+      ];
+      
+      // Animate steps
+      const interval = setInterval(() => {
+        if (step < steps.length) {
+          document.getElementById('loadingSteps').innerHTML = steps.slice(0, step + 1).join('<br>');
+          step++;
+        }
+      }, 1000);
+      
+      // Run actual setup
+      google.script.run
+        .withSuccessHandler(function(response) {
+          clearInterval(interval);
+          if (response && response.success) {
+            document.getElementById('loadingSteps').innerHTML = 
+              steps.join('<br>') + '<br><br><strong style="color: #10b981; font-size: 16px;">✅ Setup Complete!</strong>';
+            setTimeout(() => {
+              google.script.host.close();
+            }, 2000);
+          } else {
+            document.getElementById('loadingScreen').innerHTML = 
+              '<div style="color: #ef4444; padding: 20px; text-align: center;">' +
+              '<h3>❌ Setup Failed</h3>' +
+              '<p>' + (response ? response.error : 'Unknown error occurred') + '</p>' +
+              '<button class="btn-secondary" onclick="google.script.host.close()">Close</button>' +
+              '</div>';
+          }
+        })
+        .withFailureHandler(function(error) {
+          clearInterval(interval);
+          document.getElementById('loadingScreen').innerHTML = 
+            '<div style="color: #ef4444; padding: 20px; text-align: center;">' +
+            '<h3>❌ Setup Failed</h3>' +
+            '<p>' + error.message + '</p>' +
+            '<p style="font-size: 12px; color: #6b7280;">If this is an authorization error, please close this window and try again. Make sure to grant all permissions when prompted.</p>' +
+            '<button class="btn-secondary" onclick="google.script.host.close()">Close</button>' +
+            '</div>';
+        })
+        .initializeTracker();
+    }
+  </script>
+</body>
+</html>

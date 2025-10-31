@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    body { 
+      font-family: Arial, sans-serif; 
+      margin: 20px; 
+      background: #f9fafb;
+    }
+    
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255,255,255,0.95);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .loading-overlay.hidden {
+      display: none;
+    }
+    .loading-spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #4db8a8;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .loading-text {
+      margin-top: 20px;
+      color: #374151;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    
+    .form-group { 
+      margin-bottom: 15px; 
+    }
+    label { 
+      display: block; 
+      margin-bottom: 5px; 
+      font-weight: bold; 
+      color: #374151;
+      font-size: 14px;
+    }
+    input, textarea, select { 
+      width: 100%; 
+      padding: 10px; 
+      border: 2px solid #e5e7eb; 
+      border-radius: 6px; 
+      box-sizing: border-box;
+      font-size: 14px;
+      transition: border-color 0.2s;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: #4db8a8;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+    button { 
+      padding: 12px 20px; 
+      border: none; 
+      border-radius: 6px; 
+      cursor: pointer; 
+      margin: 5px 5px 5px 0; 
+      font-size: 14px;
+      font-weight: 600;
+      transition: transform 0.2s;
+    }
+    button:hover {
+      transform: translateY(-2px);
+    }
+    .btn-income { 
+      background: linear-gradient(135deg, #f7941d 0%, #e68519 100%); 
+      color: white; 
+    }
+    .btn-expense { 
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); 
+      color: white; 
+    }
+    .btn-secondary { 
+      background: #6b7280; 
+      color: white; 
+    }
+    .btn-refresh {
+      background: #4db8a8;
+      color: white;
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+    .btn-disabled { 
+      background: #cccccc !important; 
+      cursor: not-allowed !important; 
+      opacity: 0.6;
+    }
+    
+    .type-selector {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .type-btn {
+      flex: 1;
+      padding: 12px;
+      border: 2px solid #e5e7eb;
+      background: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .type-btn:hover {
+      border-color: #4db8a8;
+    }
+    .type-btn.active-income {
+      background: #fff7ed;
+      border-color: #f7941d;
+      color: #92400e;
+    }
+    .type-btn.active-expense {
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #991b1b;
+    }
+    
+    .spinner { 
+      display: none; 
+      text-align: center; 
+      margin: 10px 0; 
+    }
+    .spinner-circle {
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #4db8a8;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto;
+    }
+    
+    .alert { 
+      padding: 12px; 
+      margin: 15px 0; 
+      border-radius: 6px; 
+      display: none;
+      font-size: 14px;
+    }
+    .alert-success { 
+      background: #d1fae5; 
+      color: #065f46; 
+      border: 2px solid #10b981; 
+    }
+    .alert-error { 
+      background: #fee2e2; 
+      color: #991b1b; 
+      border: 2px solid #ef4444; 
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #e5e7eb;
+    }
+    .header h2 {
+      margin: 0;
+      color: #1f2937;
+      font-size: 20px;
+    }
+    .header p {
+      margin: 5px 0 0 0;
+      color: #6b7280;
+      font-size: 13px;
+    }
+    
+    .refresh-info {
+      background: #dbeafe;
+      border-left: 4px solid #3b82f6;
+      padding: 10px;
+      margin: 15px 0;
+      border-radius: 4px;
+      font-size: 12px;
+      color: #1e40af;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .refresh-info span {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">Loading categories...</div>
+  </div>
+  
+  <div class="header">
+    <h2>➕ Quick Entry</h2>
+    <p>Add a single transaction</p>
+  </div>
+  
+  <div id="alert" class="alert"></div>
+  
+  <div class="refresh-info">
+    <span>💡 Added new categories? Click refresh to update dropdowns</span>
+    <button class="btn-refresh" onclick="refreshCategories()">🔄 Refresh</button>
+  </div>
+  
+  <div class="type-selector">
+    <div class="type-btn active-income" id="incomeBtn" onclick="selectType('income')">
+      💰 Income
+    </div>
+    <div class="type-btn" id="expenseBtn" onclick="selectType('expense')">
+      💳 Expense
+    </div>
+  </div>
+  
+  <form id="entryForm">
+    <div class="form-group">
+      <label for="date">Date *</label>
+      <input type="date" id="date" required>
+    </div>
+    
+    <div class="form-group">
+      <label for="sourceName" id="sourceLabel">Source *</label>
+      <input type="text" id="sourceName" list="sourceList" placeholder="Type or select..." required autocomplete="off">
+      <datalist id="sourceList">
+      </datalist>
+      <small style="color: #6b7280; font-size: 12px;">Type a name or select from your saved sources</small>
+    </div>
+    
+    <div class="form-group">
+      <label for="category" id="categoryLabel">Type *</label>
+      <select id="category" required>
+        <option value="">Select...</option>
+      </select>
+    </div>
+    
+    <div class="form-group">
+      <label for="amount">Amount ($) *</label>
+      <input type="number" id="amount" step="0.01" min="0.01" placeholder="0.00" required>
+    </div>
+    
+    <div class="form-group">
+      <label for="notes">Notes (Optional)</label>
+      <textarea id="notes" placeholder="Additional details..."></textarea>
+    </div>
+    
+    <div class="spinner" id="loadingSpinner">
+      <div class="spinner-circle"></div>
+      <p>Saving transaction...</p>
+    </div>
+    
+    <div class="button-group">
+      <button type="submit" class="btn-income" id="saveBtn">💾 Save Income</button>
+      <button type="button" onclick="google.script.host.close()" class="btn-secondary">❌ Close</button>
+    </div>
+  </form>
+
+  <script>
+    let currentType = 'income';
+    let categories = { 
+      incomeSources: [], 
+      expenseCategories: [],
+      incomeSourceNames: [],
+      vendorNames: []
+    };
+    
+    document.getElementById('date').valueAsDate = new Date();
+    
+    // Load categories on page load
+    loadCategoriesFromServer();
+    
+    // Auto-refresh categories when window regains focus
+    window.addEventListener('focus', function() {
+      console.log('Window focused - checking for category updates');
+      refreshCategories();
+    });
+    
+    function loadCategoriesFromServer() {
+      google.script.run
+        .withSuccessHandler(loadCategories)
+        .withFailureHandler(function(error) {
+          document.getElementById('loadingOverlay').classList.add('hidden');
+          showAlert('Error loading categories: ' + error.message, 'error');
+        })
+        .getCategoriesForDropdown();
+    }
+    
+    function loadCategories(response) {
+      document.getElementById('loadingOverlay').classList.add('hidden');
+      if (response.success) {
+        categories = response;
+        updateCategoryDropdown();
+        updateSourceList();
+      } else {
+        showAlert('Error: ' + response.error, 'error');
+      }
+    }
+    
+    function refreshCategories() {
+      console.log('Refreshing categories...');
+      
+      // Save current selections
+      const currentCategory = document.getElementById('category').value;
+      const currentSource = document.getElementById('sourceName').value;
+      
+      // Show brief loading state
+      const refreshBtn = document.querySelector('.btn-refresh');
+      const originalText = refreshBtn.innerHTML;
+      refreshBtn.innerHTML = '⏳';
+      refreshBtn.disabled = true;
+      
+      google.script.run
+        .withSuccessHandler(function(response) {
+          loadCategories(response);
+          
+          // Restore selections if they still exist
+          if (currentCategory) {
+            document.getElementById('category').value = currentCategory;
+          }
+          if (currentSource) {
+            document.getElementById('sourceName').value = currentSource;
+          }
+          
+          // Reset button
+          refreshBtn.innerHTML = originalText;
+          refreshBtn.disabled = false;
+          
+          showAlert('✅ Categories refreshed!', 'success');
+        })
+        .withFailureHandler(function(error) {
+          refreshBtn.innerHTML = originalText;
+          refreshBtn.disabled = false;
+          showAlert('Error refreshing: ' + error.message, 'error');
+        })
+        .getCategoriesForDropdown();
+    }
+    
+    function selectType(type) {
+      currentType = type;
+      const incomeBtn = document.getElementById('incomeBtn');
+      const expenseBtn = document.getElementById('expenseBtn');
+      const saveBtn = document.getElementById('saveBtn');
+      const categoryLabel = document.getElementById('categoryLabel');
+      const sourceLabel = document.getElementById('sourceLabel');
+      
+      if (type === 'income') {
+        incomeBtn.classList.add('active-income');
+        incomeBtn.classList.remove('active-expense');
+        expenseBtn.classList.remove('active-income', 'active-expense');
+        saveBtn.className = 'btn-income';
+        saveBtn.textContent = '💾 Save Income';
+        categoryLabel.textContent = 'Type *';
+        sourceLabel.textContent = 'Source *';
+        document.getElementById('sourceName').placeholder = 'e.g., ABC Company, John Doe';
+      } else {
+        expenseBtn.classList.add('active-expense');
+        expenseBtn.classList.remove('active-income');
+        incomeBtn.classList.remove('active-income', 'active-expense');
+        saveBtn.className = 'btn-expense';
+        saveBtn.textContent = '💾 Save Expense';
+        categoryLabel.textContent = 'Category *';
+        sourceLabel.textContent = 'Vendor Name *';
+        document.getElementById('sourceName').placeholder = 'e.g., Amazon, Adobe, Staples';
+      }
+      updateCategoryDropdown();
+      updateSourceList();
+    }
+    
+    function updateCategoryDropdown() {
+      const categorySelect = document.getElementById('category');
+      const currentValue = categorySelect.value;
+      
+      categorySelect.innerHTML = '<option value="">Select...</option>';
+      const options = currentType === 'income' ? categories.incomeSources : categories.expenseCategories;
+      options.forEach(option => {
+        const optionElement = document.createElement('option');
+        optionElement.value = option;
+        optionElement.textContent = option;
+        categorySelect.appendChild(optionElement);
+      });
+      
+      // Restore selection if it still exists
+      if (currentValue && options.includes(currentValue)) {
+        categorySelect.value = currentValue;
+      }
+    }
+    
+    function updateSourceList() {
+      const datalist = document.getElementById('sourceList');
+      datalist.innerHTML = '';
+      const sources = currentType === 'income' ? categories.incomeSourceNames : categories.vendorNames;
+      sources.forEach(source => {
+        const option = document.createElement('option');
+        option.value = source;
+        datalist.appendChild(option);
+      });
+    }
+    
+    function showAlert(message, type) {
+      const alert = document.getElementById('alert');
+      alert.textContent = message;
+      alert.className = 'alert alert-' + type;
+      alert.style.display = 'block';
+      if (type === 'success') {
+        setTimeout(() => { alert.style.display = 'none'; }, 4000);
+      }
+    }
+    
+    function setLoading(isLoading) {
+      const spinner = document.getElementById('loadingSpinner');
+      const saveBtn = document.getElementById('saveBtn');
+      const formInputs = document.querySelectorAll('input, select, textarea, button');
+      if (isLoading) {
+        spinner.style.display = 'block';
+        saveBtn.classList.add('btn-disabled');
+        formInputs.forEach(input => input.disabled = true);
+      } else {
+        spinner.style.display = 'none';
+        saveBtn.classList.remove('btn-disabled');
+        formInputs.forEach(input => input.disabled = false);
+      }
+    }
+    
+    document.getElementById('entryForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const transactionData = {
+        type: currentType,
+        date: document.getElementById('date').value,
+        sourceName: document.getElementById('sourceName').value,
+        category: document.getElementById('category').value,
+        amount: document.getElementById('amount').value,
+        notes: document.getElementById('notes').value
+      };
+      
+      if (!transactionData.date || !transactionData.sourceName || !transactionData.category || !transactionData.amount) {
+        showAlert('❌ Please fill in all required fields', 'error');
+        return;
+      }
+      if (parseFloat(transactionData.amount) <= 0) {
+        showAlert('❌ Amount must be greater than 0', 'error');
+        return;
+      }
+      
+      setLoading(true);
+      showAlert('', 'success');
+      
+      google.script.run
+        .withSuccessHandler(function(response) {
+          setLoading(false);
+          if (response.success) {
+            showAlert('✅ ' + response.message, 'success');
+            clearForm();
+            document.getElementById('date').focus();
+          } else {
+            showAlert('❌ ' + response.error, 'error');
+          }
+        })
+        .withFailureHandler(function(error) {
+          setLoading(false);
+          showAlert('❌ Error: ' + error.message, 'error');
+        })
+        .saveQuickEntry(transactionData);
+    });
+    
+    function clearForm() {
+      document.getElementById('sourceName').value = '';
+      document.getElementById('category').value = '';
+      document.getElementById('amount').value = '';
+      document.getElementById('notes').value = '';
+      document.getElementById('date').valueAsDate = new Date();
+    }
+  </script>
+</body>
+</html>

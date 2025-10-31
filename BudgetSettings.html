@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #f9fafb;
+    }
+    
+    /* ✅ ADDED: Loading Overlay */
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255,255,255,0.95);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .loading-overlay.hidden {
+      display: none;
+    }
+    .loading-overlay .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #4db8a8;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+      margin-bottom: 15px;
+    }
+    .loading-overlay .loading-text {
+      color: #374151;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .header h2 {
+      margin: 0 0 5px 0;
+      color: #1f2937;
+      font-size: 22px;
+    }
+    .header p {
+      margin: 0;
+      color: #6b7280;
+      font-size: 13px;
+    }
+    
+    .info-box {
+      background: #ecfdf5;
+      border-left: 4px solid #4db8a8;
+      padding: 12px 15px;
+      margin-bottom: 20px;
+      border-radius: 4px;
+    }
+    .info-box p {
+      margin: 0;
+      font-size: 13px;
+      color: #065f46;
+      line-height: 1.5;
+    }
+    
+    .quick-setup {
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      border: 2px solid #e5e7eb;
+    }
+    .quick-setup h3 {
+      margin: 0 0 10px 0;
+      font-size: 16px;
+      color: #374151;
+    }
+    .preset-buttons {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .preset-btn {
+      padding: 10px;
+      border: 2px solid #e5e7eb;
+      background: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      transition: all 0.2s;
+    }
+    .preset-btn:hover {
+      border-color: #4db8a8;
+      background: #f0fdf4;
+    }
+    
+    .budget-input {
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+    }
+    .budget-input h3 {
+      margin: 0 0 12px 0;
+      font-size: 15px;
+      color: #374151;
+      border-bottom: 2px solid #e5e7eb;
+      padding-bottom: 8px;
+    }
+    .input-group {
+      margin-bottom: 10px;
+    }
+    .input-group label {
+      display: block;
+      font-size: 13px;
+      color: #4b5563;
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #e5e7eb;
+      border-radius: 6px;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+    .input-group input:focus {
+      outline: none;
+      border-color: #4db8a8;
+    }
+    
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #4db8a8 0%, #3a9688 100%);
+      color: white;
+    }
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #374151;
+    }
+    .btn-secondary:hover {
+      background: #d1d5db;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 30px;
+      display: none;
+    }
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #4db8a8;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 15px;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .total-display {
+      background: #f3f4f6;
+      padding: 12px;
+      border-radius: 6px;
+      text-align: center;
+      margin-top: 15px;
+    }
+    .total-display .label {
+      font-size: 12px;
+      color: #6b7280;
+      margin-bottom: 5px;
+    }
+    .total-display .amount {
+      font-size: 24px;
+      font-weight: bold;
+      color: #1f2937;
+    }
+  </style>
+</head>
+<body>
+  <!-- ✅ ADDED: Initial Loading Overlay -->
+  <div class="loading-overlay" id="initialLoading">
+    <div class="spinner"></div>
+    <div class="loading-text">Loading budget settings...</div>
+  </div>
+  
+  <div id="content">
+    <div class="header">
+      <h2>💰 Set Your Monthly Budget</h2>
+      <p>Plan your spending and stay on track</p>
+    </div>
+    
+    <div class="info-box">
+      <p>💡 <strong>Tip:</strong> Start with your average monthly expenses, then adjust. The Dashboard will show you Budget vs Actual in real-time.</p>
+    </div>
+    
+    <div class="quick-setup">
+      <h3>⚡ Quick Setup Presets</h3>
+      <div class="preset-buttons">
+        <div class="preset-btn" onclick="applyPreset('minimal')">Minimal<br>($100-$1k/mo)</div>
+        <div class="preset-btn" onclick="applyPreset('starter')">Starter<br>($1-5k/mo)</div>
+        <div class="preset-btn" onclick="applyPreset('growing')">Growing<br>($5-10k/mo)</div>
+        <div class="preset-btn" onclick="applyPreset('established')">Established<br>($10k+/mo)</div>
+      </div>
+    </div>
+    
+    <div class="budget-input">
+      <h3>📊 Expense Budgets</h3>
+      <div id="categoryInputs"></div>
+      
+      <div class="total-display">
+        <div class="label">Total Monthly Budget</div>
+        <div class="amount" id="totalBudget">$0.00</div>
+      </div>
+    </div>
+    
+    <div class="budget-input">
+      <h3>💵 Income Target (Optional)</h3>
+      <div class="input-group">
+        <label>Monthly Income Goal</label>
+        <input type="number" id="incomeGoal" placeholder="5000" oninput="updateTotal()">
+      </div>
+    </div>
+    
+    <button class="btn-primary" onclick="saveBudgets()">💾 Save Budget</button>
+    <button class="btn-secondary" onclick="google.script.host.close()">Cancel</button>
+  </div>
+  
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <div>Saving your budget...</div>
+  </div>
+
+  <script>
+    let categories = [];
+    
+    // Load categories on init
+    google.script.run
+      .withSuccessHandler(function(response) {
+        // ✅ ADDED: Hide initial loading spinner
+        document.getElementById('initialLoading').classList.add('hidden');
+        
+        if (response.success) {
+          categories = response.expenseCategories;
+          renderCategoryInputs();
+          loadExistingBudgets();
+        }
+      })
+      .withFailureHandler(function(error) {
+        // ✅ ADDED: Hide spinner on error too
+        document.getElementById('initialLoading').classList.add('hidden');
+        alert('Error loading categories: ' + error.message);
+      })
+      .getCategoriesForDropdown();
+    
+    function renderCategoryInputs() {
+      const container = document.getElementById('categoryInputs');
+      container.innerHTML = '';
+      
+      categories.forEach((category, index) => {
+        const div = document.createElement('div');
+        div.className = 'input-group';
+        div.innerHTML = `
+          <label>${category}</label>
+          <input type="number" id="budget_${index}" data-category="${category}" placeholder="0.00" oninput="updateTotal()">
+        `;
+        container.appendChild(div);
+      });
+    }
+    
+    function updateTotal() {
+      let total = 0;
+      categories.forEach((cat, index) => {
+        const value = parseFloat(document.getElementById('budget_' + index).value) || 0;
+        total += value;
+      });
+      document.getElementById('totalBudget').textContent = '$' + total.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+    
+    function applyPreset(preset) {
+      const presets = {
+        minimal: {
+          'Software & Tools': 30,
+          'Marketing & Advertising': 50,
+          'Professional Services': 100,
+          'Office Supplies': 20,
+          'Travel & Meals': 40,
+          'Equipment': 50,
+          'Education & Training': 20,
+          'Utilities & Rent': 250,
+          'Miscellaneous': 30,
+          'Other': 20
+        },
+        starter: {
+          'Software & Tools': 200,
+          'Marketing & Advertising': 400,
+          'Professional Services': 400,
+          'Office Supplies': 100,
+          'Travel & Meals': 200,
+          'Equipment': 200,
+          'Education & Training': 150,
+          'Utilities & Rent': 700,
+          'Miscellaneous': 150,
+          'Other': 100
+        },
+        growing: {
+          'Software & Tools': 600,
+          'Marketing & Advertising': 1500,
+          'Professional Services': 1000,
+          'Office Supplies': 200,
+          'Travel & Meals': 500,
+          'Equipment': 500,
+          'Education & Training': 300,
+          'Utilities & Rent': 1200,
+          'Miscellaneous': 300,
+          'Other': 200
+        },
+        established: {
+          'Software & Tools': 1200,
+          'Marketing & Advertising': 3500,
+          'Professional Services': 2000,
+          'Office Supplies': 400,
+          'Travel & Meals': 1000,
+          'Equipment': 1000,
+          'Education & Training': 600,
+          'Utilities & Rent': 2500,
+          'Miscellaneous': 500,
+          'Other': 400
+        }
+      };
+      
+      const selectedPreset = presets[preset];
+      
+      categories.forEach((category, index) => {
+        const input = document.getElementById('budget_' + index);
+        input.value = selectedPreset[category] || 0;
+      });
+      
+      updateTotal();
+    }
+    
+    function loadExistingBudgets() {
+      google.script.run
+        .withSuccessHandler(function(budgets) {
+          if (budgets) {
+            categories.forEach((category, index) => {
+              const input = document.getElementById('budget_' + index);
+              if (budgets[category]) {
+                input.value = budgets[category];
+              }
+            });
+            
+            if (budgets['incomeGoal']) {
+              document.getElementById('incomeGoal').value = budgets['incomeGoal'];
+            }
+            
+            updateTotal();
+          }
+        })
+        .getExistingBudgets();
+    }
+    
+    function saveBudgets() {
+      const budgets = {};
+      
+      categories.forEach((category, index) => {
+        const value = parseFloat(document.getElementById('budget_' + index).value) || 0;
+        budgets[category] = value;
+      });
+      
+      budgets['incomeGoal'] = parseFloat(document.getElementById('incomeGoal').value) || 0;
+      
+      document.getElementById('content').style.display = 'none';
+      document.getElementById('loading').style.display = 'block';
+      
+      google.script.run
+        .withSuccessHandler(function(response) {
+          if (response.success) {
+            google.script.host.close();
+          } else {
+            alert('Error: ' + response.error);
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('content').style.display = 'block';
+          }
+        })
+        .withFailureHandler(function(error) {
+          alert('Error: ' + error.message);
+          document.getElementById('loading').style.display = 'none';
+          document.getElementById('content').style.display = 'block';
+        })
+        .saveBudgetSettings(budgets);
+    }
+  </script>
+</body>
+</html>

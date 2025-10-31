@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    body { 
+      font-family: Arial, sans-serif; 
+      margin: 20px; 
+      background: #f9fafb;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .header h2 {
+      margin: 0;
+      color: #1f2937;
+      font-size: 20px;
+    }
+    .header p {
+      margin: 5px 0 0 0;
+      color: #6b7280;
+      font-size: 12px;
+      font-style: italic;
+    }
+    
+    .warning-box {
+      background: #fef3c7;
+      border-left: 4px solid #f59e0b;
+      padding: 12px 15px;
+      margin-bottom: 20px;
+      border-radius: 4px;
+    }
+    .warning-box p {
+      margin: 0;
+      font-size: 12px;
+      color: #92400e;
+      line-height: 1.4;
+    }
+    
+    .period-selector {
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      border: 2px solid #e5e7eb;
+    }
+    .period-selector h3 {
+      margin: 0 0 12px 0;
+      font-size: 15px;
+      color: #374151;
+    }
+    
+    .preset-buttons {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+    .preset-btn {
+      padding: 12px;
+      border: 2px solid #e5e7eb;
+      background: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      transition: all 0.2s;
+    }
+    .preset-btn:hover {
+      border-color: #4db8a8;
+      background: #f0fdf4;
+    }
+    .preset-btn.active {
+      border-color: #4db8a8;
+      background: #ecfdf5;
+      color: #065f46;
+    }
+    
+    .custom-dates {
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+    }
+    .date-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+      color: #374151;
+      font-size: 13px;
+    }
+    input[type="date"] {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #e5e7eb;
+      border-radius: 6px;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+    
+    .tax-settings {
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      border: 2px solid #e5e7eb;
+    }
+    .tax-settings h3 {
+      margin: 0 0 12px 0;
+      font-size: 15px;
+      color: #374151;
+    }
+    .tax-settings label {
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+    .tax-settings select {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #e5e7eb;
+      border-radius: 6px;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+    
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #4db8a8 0%, #3a9688 100%);
+      color: white;
+      margin-bottom: 10px;
+    }
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #374151;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 30px;
+      display: none;
+    }
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #4db8a8;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 15px;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div id="content">
+    <div class="header">
+      <h2>📋 Tax Summary Report</h2>
+      <p>Estimated tax liability for planning purposes</p>
+    </div>
+    
+    <div class="warning-box">
+      <p>⚠️ <strong>Important:</strong> This is an estimate only. Consult a licensed tax professional or CPA for official tax advice. Tax laws vary by location and situation.</p>
+    </div>
+    
+    <div class="period-selector">
+      <h3>Select Tax Period</h3>
+      <div class="preset-buttons">
+        <div class="preset-btn" onclick="selectPreset('ytd', this)">Year to Date</div>
+        <div class="preset-btn active" onclick="selectPreset('fullyear', this)">Full Year 2025</div>
+        <div class="preset-btn" onclick="selectPreset('q1', this)">Q1 2025</div>
+        <div class="preset-btn" onclick="selectPreset('q2', this)">Q2 2025</div>
+        <div class="preset-btn" onclick="selectPreset('q3', this)">Q3 2025</div>
+        <div class="preset-btn" onclick="selectPreset('q4', this)">Q4 2025</div>
+      </div>
+    </div>
+    
+    <div class="custom-dates">
+      <div class="date-row">
+        <div>
+          <label>Start Date</label>
+          <input type="date" id="startDate">
+        </div>
+        <div>
+          <label>End Date</label>
+          <input type="date" id="endDate">
+        </div>
+      </div>
+    </div>
+    
+    <div class="tax-settings">
+      <h3>Tax Settings (Optional)</h3>
+      <label>Estimated Income Tax Bracket</label>
+      <select id="taxBracket">
+        <option value="10">10% (Low income)</option>
+        <option value="12">12%</option>
+        <option value="22" selected>22% (Most common)</option>
+        <option value="24">24%</option>
+        <option value="32">32%</option>
+        <option value="35">35%</option>
+        <option value="37">37% (High income)</option>
+      </select>
+    </div>
+    
+    <button class="btn-primary" onclick="generateReport()">📄 Generate Tax Summary</button>
+    <button class="btn-secondary" onclick="google.script.host.close()">Cancel</button>
+  </div>
+  
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <div>Generating tax summary...</div>
+  </div>
+
+  <script>
+    // Initialize with full year
+    const today = new Date();
+    selectPreset('fullyear');
+    
+    function formatDateForInput(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return year + '-' + month + '-' + day;
+    }
+    
+    function selectPreset(preset, element) {
+      const today = new Date();
+      const currentYear = today.getFullYear();
+      let startDate, endDate;
+      
+      if (element) {
+        document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+        element.classList.add('active');
+      }
+      
+      switch(preset) {
+        case 'ytd':
+          startDate = new Date(currentYear, 0, 1);
+          endDate = today;
+          break;
+        case 'fullyear':
+          startDate = new Date(currentYear, 0, 1);
+          endDate = new Date(currentYear, 11, 31);
+          break;
+        case 'q1':
+          startDate = new Date(currentYear, 0, 1);
+          endDate = new Date(currentYear, 2, 31);
+          break;
+        case 'q2':
+          startDate = new Date(currentYear, 3, 1);
+          endDate = new Date(currentYear, 5, 30);
+          break;
+        case 'q3':
+          startDate = new Date(currentYear, 6, 1);
+          endDate = new Date(currentYear, 8, 30);
+          break;
+        case 'q4':
+          startDate = new Date(currentYear, 9, 1);
+          endDate = new Date(currentYear, 11, 31);
+          break;
+      }
+      
+      document.getElementById('startDate').value = formatDateForInput(startDate);
+      document.getElementById('endDate').value = formatDateForInput(endDate);
+    }
+    
+    function generateReport() {
+      const startDate = document.getElementById('startDate').value;
+      const endDate = document.getElementById('endDate').value;
+      const taxBracket = parseFloat(document.getElementById('taxBracket').value);
+      
+      if (!startDate || !endDate) {
+        alert('Please select both dates');
+        return;
+      }
+      
+      document.getElementById('content').style.display = 'none';
+      document.getElementById('loading').style.display = 'block';
+      
+      google.script.run
+        .withSuccessHandler(function(response) {
+          if (response.success) {
+            google.script.host.close();
+          } else {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('content').style.display = 'block';
+            alert('Error: ' + response.error);
+          }
+        })
+        .withFailureHandler(function(error) {
+          document.getElementById('loading').style.display = 'none';
+          document.getElementById('content').style.display = 'block';
+          alert('Error: ' + error.message);
+        })
+        .generateTaxSummaryReport(startDate, endDate, taxBracket);
+    }
+  </script>
+</body>
+</html>

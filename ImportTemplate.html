@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    body { 
+      font-family: Arial, sans-serif; 
+      margin: 20px; 
+      background: #f9fafb;
+    }
+    
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255,255,255,0.95);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .loading-overlay.hidden {
+      display: none;
+    }
+    .loading-spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #4db8a8;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .loading-text {
+      margin-top: 20px;
+      color: #374151;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    
+    button { 
+      padding: 14px 24px; 
+      border: none; 
+      border-radius: 6px; 
+      cursor: pointer; 
+      margin: 10px 5px; 
+      font-size: 15px;
+      font-weight: 600;
+      transition: transform 0.2s;
+      display: inline-block;
+    }
+    button:hover {
+      transform: translateY(-2px);
+    }
+    .btn-primary { 
+      background: linear-gradient(135deg, #4db8a8 0%, #3a9688 100%); 
+      color: white; 
+    }
+    .btn-success { 
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%); 
+      color: white; 
+    }
+    .btn-secondary { 
+      background: #6b7280; 
+      color: white; 
+    }
+    .btn-disabled { 
+      background: #cccccc !important; 
+      cursor: not-allowed !important; 
+      opacity: 0.6;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid #e5e7eb;
+    }
+    .header h2 {
+      margin: 0;
+      color: #1f2937;
+      font-size: 24px;
+    }
+    .header p {
+      margin: 10px 0 0 0;
+      color: #6b7280;
+      font-size: 14px;
+    }
+    
+    .step-container {
+      background: white;
+      border-radius: 12px;
+      padding: 25px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .step-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    .step-number {
+      background: linear-gradient(135deg, #4db8a8 0%, #3a9688 100%);
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: bold;
+      margin-right: 15px;
+    }
+    .step-title {
+      font-size: 18px;
+      font-weight: bold;
+      color: #1f2937;
+    }
+    .step-content {
+      margin-left: 55px;
+      color: #4b5563;
+      line-height: 1.6;
+    }
+    
+    .instructions-box {
+      background: #ecfdf5;
+      border-left: 4px solid #4db8a8;
+      padding: 15px;
+      margin: 15px 0;
+      border-radius: 4px;
+    }
+    .instructions-box h4 {
+      margin: 0 0 10px 0;
+      color: #065f46;
+      font-size: 14px;
+    }
+    .instructions-box ul {
+      margin: 5px 0;
+      padding-left: 20px;
+    }
+    .instructions-box li {
+      margin: 5px 0;
+      font-size: 13px;
+      color: #047857;
+    }
+    
+    .file-upload-area {
+      border: 2px dashed #d1d5db;
+      border-radius: 8px;
+      padding: 30px;
+      text-align: center;
+      background: #f9fafb;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .file-upload-area:hover {
+      border-color: #4db8a8;
+      background: #f0fdfa;
+    }
+    .file-upload-area.dragover {
+      border-color: #4db8a8;
+      background: #ecfdf5;
+    }
+    #fileInput {
+      display: none;
+    }
+    .file-name {
+      margin-top: 15px;
+      padding: 10px;
+      background: #e0e7ff;
+      border-radius: 4px;
+      color: #3730a3;
+      font-weight: 500;
+      display: none;
+    }
+    
+    .alert { 
+      padding: 15px; 
+      margin: 20px 0; 
+      border-radius: 6px; 
+      display: none;
+      font-size: 14px;
+    }
+    .alert-success { 
+      background: #d1fae5; 
+      color: #065f46; 
+      border: 2px solid #10b981; 
+    }
+    .alert-error { 
+      background: #fee2e2; 
+      color: #991b1b; 
+      border: 2px solid #ef4444; 
+    }
+    .alert-warning {
+      background: #fef3c7;
+      color: #92400e;
+      border: 2px solid #f59e0b;
+    }
+    
+    .error-list {
+      background: white;
+      border-radius: 4px;
+      padding: 15px;
+      margin-top: 10px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .error-list h4 {
+      margin: 0 0 10px 0;
+      color: #991b1b;
+      font-size: 14px;
+    }
+    .error-list ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+    .error-list li {
+      margin: 8px 0;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .fix-instructions {
+      background: #e0e7ff;
+      padding: 12px;
+      border-radius: 4px;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+    .fix-instructions strong {
+      color: #3730a3;
+    }
+  </style>
+</head>
+<body>
+  <div class="loading-overlay hidden" id="loadingOverlay">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">Processing...</div>
+  </div>
+  
+  <div class="header">
+    <h2>📥 Import Transactions</h2>
+    <p>Upload your bank statement in 2 easy steps</p>
+  </div>
+  
+  <div id="alert" class="alert"></div>
+  
+  <!-- Step 1: Download Template -->
+  <div class="step-container">
+    <div class="step-header">
+      <div class="step-number">1</div>
+      <div class="step-title">Download the CSV Template</div>
+    </div>
+    <div class="step-content">
+      <p>Click the button below to download a CSV template with example data and instructions.</p>
+      <button onclick="downloadTemplate()" class="btn-primary">📄 Download CSV Template</button>
+      
+      <div class="instructions-box">
+        <h4>What to do with the template:</h4>
+        <ul>
+          <li>Open the downloaded CSV file in Excel, Google Sheets, or any spreadsheet app</li>
+          <li>Delete the example rows</li>
+          <li>Copy/paste or type your bank transactions into the columns</li>
+          <li>Make sure dates are in YYYY-MM-DD format (e.g., 2025-10-15)</li>
+          <li><strong>Amount: Use POSITIVE numbers for income, NEGATIVE numbers for expenses</strong></li>
+          <li>Name: Who paid you (income) or who you paid (expense)</li>
+          <li><strong>Don't worry about categories!</strong> You'll assign those after import</li>
+          <li>Save the file when done</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Step 2: Upload Filled Template -->
+  <div class="step-container">
+    <div class="step-header">
+      <div class="step-number">2</div>
+      <div class="step-title">Upload Your Completed File</div>
+    </div>
+    <div class="step-content">
+      <p>Once you've filled in your transactions, upload the CSV file here:</p>
+      
+      <div class="file-upload-area" id="dropZone" onclick="document.getElementById('fileInput').click()">
+        <div style="font-size: 48px; margin-bottom: 10px;">📁</div>
+        <div style="font-size: 16px; font-weight: 600; margin-bottom: 5px;">Click to select file or drag & drop</div>
+        <div style="font-size: 13px; color: #6b7280;">CSV files only</div>
+      </div>
+      
+      <input type="file" id="fileInput" accept=".csv" onchange="handleFileSelect(event)">
+      
+      <div class="file-name" id="fileName"></div>
+      
+      <div style="text-align: center; margin-top: 20px;">
+        <button onclick="uploadAndProcess()" class="btn-success" id="uploadBtn" style="display: none;">
+          ✅ Import Transactions
+        </button>
+      </div>
+    </div>
+  </div>
+  
+  <div style="text-align: center; margin-top: 30px;">
+    <button onclick="google.script.host.close()" class="btn-secondary">Close</button>
+  </div>
+
+  <script>
+    let selectedFile = null;
+    
+    function downloadTemplate() {
+      document.getElementById('loadingOverlay').classList.remove('hidden');
+      
+      google.script.run
+        .withSuccessHandler(function(response) {
+          document.getElementById('loadingOverlay').classList.add('hidden');
+          
+          if (response.success) {
+            // Create download link
+            const blob = new Blob([response.csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Transaction_Import_Template.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            showAlert('✅ Template downloaded! Open it, fill in your transactions, then upload it back here.', 'success');
+          } else {
+            showAlert('❌ Error generating template: ' + response.error, 'error');
+          }
+        })
+        .withFailureHandler(function(error) {
+          document.getElementById('loadingOverlay').classList.add('hidden');
+          showAlert('❌ Error: ' + error.message, 'error');
+        })
+        .generateImportTemplate();
+    }
+    
+    function handleFileSelect(event) {
+      const file = event.target.files[0];
+      if (file) {
+        if (!file.name.endsWith('.csv')) {
+          showAlert('❌ Please select a CSV file', 'error');
+          return;
+        }
+        selectedFile = file;
+        document.getElementById('fileName').textContent = '📄 ' + file.name;
+        document.getElementById('fileName').style.display = 'block';
+        document.getElementById('uploadBtn').style.display = 'inline-block';
+      }
+    }
+    
+    // Drag and drop handling
+    const dropZone = document.getElementById('dropZone');
+    
+    dropZone.addEventListener('dragover', function(e) {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    });
+    
+    dropZone.addEventListener('dragleave', function(e) {
+      dropZone.classList.remove('dragover');
+    });
+    
+    dropZone.addEventListener('drop', function(e) {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      
+      const file = e.dataTransfer.files[0];
+      if (file && file.name.endsWith('.csv')) {
+        selectedFile = file;
+        document.getElementById('fileName').textContent = '📄 ' + file.name;
+        document.getElementById('fileName').style.display = 'block';
+        document.getElementById('uploadBtn').style.display = 'inline-block';
+      } else {
+        showAlert('❌ Please drop a CSV file', 'error');
+      }
+    });
+    
+    function uploadAndProcess() {
+      if (!selectedFile) {
+        showAlert('❌ Please select a file first', 'error');
+        return;
+      }
+      
+      document.getElementById('loadingOverlay').classList.remove('hidden');
+      document.getElementById('uploadBtn').disabled = true;
+      
+      const reader = new FileReader();
+      
+      reader.onload = function(e) {
+        const csvContent = e.target.result;
+        
+        google.script.run
+          .withSuccessHandler(function(response) {
+            document.getElementById('loadingOverlay').classList.add('hidden');
+            document.getElementById('uploadBtn').disabled = false;
+            
+            if (response.success) {
+              showAlert('✅ ' + response.message, 'success');
+              
+              // Reset file selection
+              selectedFile = null;
+              document.getElementById('fileInput').value = '';
+              document.getElementById('fileName').style.display = 'none';
+              document.getElementById('uploadBtn').style.display = 'none';
+            } else {
+              // Show detailed errors
+              if (response.hasErrors && response.errors && response.errors.length > 0) {
+                let errorHtml = '<div style="text-align: left;">';
+                errorHtml += '<strong>❌ ' + response.error + '</strong>';
+                errorHtml += '<div class="error-list">';
+                errorHtml += '<h4>🔍 Issues found:</h4>';
+                errorHtml += '<ul>';
+                response.errors.forEach(function(error) {
+                  errorHtml += '<li>' + error + '</li>';
+                });
+                errorHtml += '</ul>';
+                errorHtml += '</div>';
+                errorHtml += '<div class="fix-instructions">';
+                errorHtml += '<strong>💡 How to fix:</strong><br>';
+                errorHtml += '1. Open your CSV file<br>';
+                errorHtml += '2. Fix the rows listed above<br>';
+                errorHtml += '3. Make sure Amount uses POSITIVE numbers for income, NEGATIVE for expenses<br>';
+                errorHtml += '4. Remove any $ signs or text from Amount column<br>';
+                errorHtml += '5. Make sure you have Date, Name, and Amount columns<br>';
+                errorHtml += '6. Save the file and upload again';
+                errorHtml += '</div>';
+                errorHtml += '</div>';
+                showAlertHTML(errorHtml, 'error');
+              } else {
+                showAlert('❌ Import failed: ' + response.error, 'error');
+              }
+            }
+          })
+          .withFailureHandler(function(error) {
+            document.getElementById('loadingOverlay').classList.add('hidden');
+            document.getElementById('uploadBtn').disabled = false;
+            showAlert('❌ Error: ' + error.message, 'error');
+          })
+          .processUploadedCSV(csvContent);
+      };
+      
+      reader.onerror = function() {
+        document.getElementById('loadingOverlay').classList.add('hidden');
+        document.getElementById('uploadBtn').disabled = false;
+        showAlert('❌ Error reading file', 'error');
+      };
+      
+      reader.readAsText(selectedFile);
+    }
+    
+    function showAlert(message, type) {
+      const alert = document.getElementById('alert');
+      alert.textContent = message;
+      alert.className = 'alert alert-' + type;
+      alert.style.display = 'block';
+      
+      if (type === 'success') {
+        setTimeout(() => {
+          alert.style.display = 'none';
+        }, 8000);
+      }
+    }
+    
+    function showAlertHTML(htmlContent, type) {
+      const alert = document.getElementById('alert');
+      alert.innerHTML = htmlContent;
+      alert.className = 'alert alert-' + type;
+      alert.style.display = 'block';
+    }
+  </script>
+</body>
+</html>

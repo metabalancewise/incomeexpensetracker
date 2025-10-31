@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    body { 
+      font-family: Arial, sans-serif; 
+      margin: 20px; 
+      background: #f9fafb;
+    }
+    
+    /* Loading overlay */
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255,255,255,0.95);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .loading-overlay.hidden {
+      display: none;
+    }
+    .loading-spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #4db8a8;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .loading-text {
+      margin-top: 20px;
+      color: #374151;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    
+    button { 
+      padding: 10px 15px; 
+      border: none; 
+      border-radius: 6px; 
+      cursor: pointer; 
+      margin: 5px 5px 5px 0; 
+      font-size: 13px;
+      font-weight: 600;
+      transition: transform 0.2s;
+    }
+    button:hover {
+      transform: translateY(-2px);
+    }
+    .btn-success { 
+      background: linear-gradient(135deg, #4db8a8 0%, #3a9688 100%); 
+      color: white; 
+    }
+    .btn-primary { 
+      background: linear-gradient(135deg, #f7941d 0%, #e68519 100%); 
+      color: white; 
+    }
+    .btn-secondary { 
+      background: #6b7280; 
+      color: white; 
+    }
+    .btn-delete {
+      background: #ef4444;
+      color: white;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+    .btn-disabled { 
+      background: #cccccc !important; 
+      cursor: not-allowed !important; 
+      opacity: 0.6;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #e5e7eb;
+    }
+    .header h2 {
+      margin: 0;
+      color: #1f2937;
+      font-size: 20px;
+    }
+    .header p {
+      margin: 5px 0 0 0;
+      color: #6b7280;
+      font-size: 13px;
+    }
+    
+    .alert { 
+      padding: 12px; 
+      margin: 15px 0; 
+      border-radius: 6px; 
+      display: none;
+      font-size: 14px;
+    }
+    .alert-success { 
+      background: #d1fae5; 
+      color: #065f46; 
+      border: 2px solid #10b981; 
+    }
+    .alert-error { 
+      background: #fee2e2; 
+      color: #991b1b; 
+      border: 2px solid #ef4444; 
+    }
+    
+    .category-section {
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .category-section h3 {
+      margin: 0 0 15px 0;
+      color: #374151;
+      font-size: 16px;
+      border-bottom: 2px solid #e5e7eb;
+      padding-bottom: 10px;
+    }
+    
+    .category-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .category-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+    .category-item input[type="text"] {
+      flex: 1;
+      padding: 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    .category-item input[type="text"]:focus {
+      outline: none;
+      border-color: #4db8a8;
+    }
+    
+    /* Expense item with deductibility */
+    .expense-item {
+      display: grid;
+      grid-template-columns: 1fr 90px 50px;
+      gap: 10px;
+      align-items: center;
+      padding: 8px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+    .expense-item input[type="text"] {
+      padding: 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    .expense-item input[type="text"]:focus {
+      outline: none;
+      border-color: #4db8a8;
+    }
+    .deduct-input {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .deduct-input input {
+      width: 60px;
+      padding: 6px;
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+      font-size: 13px;
+      text-align: center;
+    }
+    .deduct-input input:focus {
+      outline: none;
+      border-color: #f59e0b;
+    }
+    .deduct-input span {
+      font-size: 13px;
+      font-weight: bold;
+      color: #6b7280;
+    }
+    
+    .add-category-form {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    .add-category-form input {
+      flex: 1;
+      padding: 10px;
+      border: 2px solid #e5e7eb;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .add-category-form input:focus {
+      outline: none;
+      border-color: #4db8a8;
+    }
+    
+    .add-expense-form {
+      display: grid;
+      grid-template-columns: 1fr 100px 90px;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    .add-expense-form input[type="text"] {
+      padding: 10px;
+      border: 2px solid #e5e7eb;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .add-expense-form input[type="number"] {
+      padding: 10px;
+      border: 2px solid #e5e7eb;
+      border-radius: 6px;
+      font-size: 14px;
+      text-align: center;
+    }
+    .add-expense-form input:focus {
+      outline: none;
+      border-color: #4db8a8;
+    }
+    
+    .spinner { 
+      display: none; 
+      text-align: center; 
+      margin: 10px 0; 
+    }
+    .spinner-circle {
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #4db8a8;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto;
+    }
+    
+    .info-box {
+      background: #fff7ed;
+      border-left: 4px solid #f7941d;
+      padding: 12px;
+      margin: 15px 0;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+    
+    .tax-info-box {
+      background: #fef3c7;
+      border-left: 4px solid #f59e0b;
+      padding: 12px;
+      margin: 15px 0 10px 0;
+      border-radius: 4px;
+      font-size: 12px;
+      color: #92400e;
+    }
+  </style>
+</head>
+<body>
+  <!-- Loading overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">Loading categories...</div>
+  </div>
+  
+  <div class="header">
+    <h2>🏷️ Manage Categories</h2>
+    <p>Customize your income sources and expense categories</p>
+  </div>
+  
+  <div id="alert" class="alert"></div>
+  
+  <div class="info-box">
+    💡 Add, edit, or remove categories to match your business needs. These will appear in all entry forms.
+  </div>
+  
+  <!-- Income Sources Section -->
+  <div class="category-section">
+    <h3>💰 Income Sources</h3>
+    <ul class="category-list" id="incomeList">
+      <!-- Income items will be loaded here -->
+    </ul>
+    <div class="add-category-form">
+      <input type="text" id="newIncome" placeholder="New income source..." onkeypress="if(event.key==='Enter') addIncome()">
+      <button onclick="addIncome()" class="btn-primary">+ Add</button>
+    </div>
+  </div>
+  
+  <!-- Expense Categories Section -->
+  <div class="category-section">
+    <h3>💳 Expense Categories</h3>
+    
+    <div class="tax-info-box">
+      ⚠️ <strong>Tax Deductibility:</strong> Set the % of each expense that's tax-deductible. Most business expenses are 100%. Business meals are typically 50% per IRS rules. Consult a tax professional for your situation.
+    </div>
+    
+    <ul class="category-list" id="expenseList">
+      <!-- Expense items will be loaded here -->
+    </ul>
+    <div class="add-expense-form">
+      <input type="text" id="newExpense" placeholder="New expense category..." onkeypress="if(event.key==='Enter') addExpense()">
+      <input type="number" id="newExpenseDeduct" value="100" min="0" max="100" placeholder="100%">
+      <button onclick="addExpense()" class="btn-primary">+ Add</button>
+    </div>
+  </div>
+  
+  <div class="spinner" id="loadingSpinner">
+    <div class="spinner-circle"></div>
+    <p>Saving categories...</p>
+  </div>
+  
+  <div>
+    <button onclick="saveAllCategories()" class="btn-success" id="saveBtn">💾 Save All Categories</button>
+    <button onclick="google.script.host.close()" class="btn-secondary">❌ Close</button>
+  </div>
+
+  <script>
+    let incomeSources = [];
+    let expenseCategories = [];
+    
+    // Load existing categories
+    google.script.run
+      .withSuccessHandler(loadCategories)
+      .withFailureHandler(function(error) {
+        document.getElementById('loadingOverlay').classList.add('hidden');
+        showAlert('Error loading categories: ' + error.message, 'error');
+      })
+      .getAllCategories();
+    
+    function loadCategories(response) {
+      // Hide loading overlay
+      document.getElementById('loadingOverlay').classList.add('hidden');
+      
+      if (response.success) {
+        incomeSources = response.incomeSources || [];
+        expenseCategories = response.expenseCategories || [];
+        renderIncome();
+        renderExpenses();
+      } else {
+        showAlert('Error: ' + response.error, 'error');
+      }
+    }
+    
+    function renderIncome() {
+      const list = document.getElementById('incomeList');
+      list.innerHTML = '';
+      
+      incomeSources.forEach((source, index) => {
+        const li = document.createElement('li');
+        li.className = 'category-item';
+        li.innerHTML = `
+          <input type="text" value="${source}" onchange="updateIncome(${index}, this.value)">
+          <button onclick="deleteIncome(${index})" class="btn-delete">🗑️</button>
+        `;
+        list.appendChild(li);
+      });
+    }
+    
+    function renderExpenses() {
+      const list = document.getElementById('expenseList');
+      list.innerHTML = '';
+      
+      expenseCategories.forEach((category, index) => {
+        const li = document.createElement('li');
+        li.className = 'expense-item';
+        li.innerHTML = `
+          <input type="text" value="${category.name}" onchange="updateExpenseName(${index}, this.value)">
+          <div class="deduct-input">
+            <input type="number" 
+                   value="${category.deductibility}" 
+                   min="0" 
+                   max="100" 
+                   onchange="updateExpenseDeduct(${index}, this.value)">
+            <span>%</span>
+          </div>
+          <button onclick="deleteExpense(${index})" class="btn-delete">🗑️</button>
+        `;
+        list.appendChild(li);
+      });
+    }
+    
+    function addIncome() {
+      const input = document.getElementById('newIncome');
+      const value = input.value.trim();
+      
+      if (value === '') {
+        showAlert('❌ Please enter an income source name', 'error');
+        return;
+      }
+      
+      if (incomeSources.includes(value)) {
+        showAlert('❌ This income source already exists', 'error');
+        return;
+      }
+      
+      incomeSources.push(value);
+      input.value = '';
+      renderIncome();
+      showAlert('✅ Income source added! Click "Save All Categories" to save changes.', 'success');
+    }
+    
+    function addExpense() {
+      const nameInput = document.getElementById('newExpense');
+      const deductInput = document.getElementById('newExpenseDeduct');
+      const name = nameInput.value.trim();
+      const deduct = Math.min(100, Math.max(0, parseInt(deductInput.value) || 100));
+      
+      if (name === '') {
+        showAlert('❌ Please enter a category name', 'error');
+        return;
+      }
+      
+      if (expenseCategories.find(c => c.name === name)) {
+        showAlert('❌ This category already exists', 'error');
+        return;
+      }
+      
+      expenseCategories.push({
+        name: name,
+        deductibility: deduct
+      });
+      
+      nameInput.value = '';
+      deductInput.value = '100';
+      renderExpenses();
+      showAlert('✅ Category added! Click "Save All Categories" to save changes.', 'success');
+    }
+    
+    function updateIncome(index, newValue) {
+      incomeSources[index] = newValue.trim();
+    }
+    
+    function updateExpenseName(index, newValue) {
+      expenseCategories[index].name = newValue.trim();
+    }
+    
+    function updateExpenseDeduct(index, newValue) {
+      const percent = Math.min(100, Math.max(0, parseInt(newValue) || 100));
+      expenseCategories[index].deductibility = percent;
+    }
+    
+    function deleteIncome(index) {
+      if (confirm('Delete this income source?')) {
+        incomeSources.splice(index, 1);
+        renderIncome();
+        showAlert('✅ Income source removed! Click "Save All Categories" to save changes.', 'success');
+      }
+    }
+    
+    function deleteExpense(index) {
+      if (confirm('Delete this expense category?')) {
+        expenseCategories.splice(index, 1);
+        renderExpenses();
+        showAlert('✅ Category removed! Click "Save All Categories" to save changes.', 'success');
+      }
+    }
+    
+    function showAlert(message, type) {
+      const alert = document.getElementById('alert');
+      alert.textContent = message;
+      alert.className = 'alert alert-' + type;
+      alert.style.display = 'block';
+      
+      if (type === 'success') {
+        setTimeout(() => {
+          alert.style.display = 'none';
+        }, 4000);
+      }
+    }
+    
+    function setLoading(isLoading) {
+      const spinner = document.getElementById('loadingSpinner');
+      const saveBtn = document.getElementById('saveBtn');
+      const allButtons = document.querySelectorAll('button');
+      const allInputs = document.querySelectorAll('input');
+      
+      if (isLoading) {
+        spinner.style.display = 'block';
+        saveBtn.classList.add('btn-disabled');
+        allButtons.forEach(btn => btn.disabled = true);
+        allInputs.forEach(input => input.disabled = true);
+      } else {
+        spinner.style.display = 'none';
+        saveBtn.classList.remove('btn-disabled');
+        allButtons.forEach(btn => btn.disabled = false);
+        allInputs.forEach(input => input.disabled = false);
+      }
+    }
+    
+    function saveAllCategories() {
+      // Filter out empty values
+      const cleanedIncome = incomeSources.filter(s => s && s.trim() !== '');
+      const cleanedExpenses = expenseCategories.filter(c => c.name && c.name.trim() !== '');
+      
+      if (cleanedIncome.length === 0) {
+        showAlert('❌ You must have at least one income source', 'error');
+        return;
+      }
+      
+      if (cleanedExpenses.length === 0) {
+        showAlert('❌ You must have at least one expense category', 'error');
+        return;
+      }
+      
+      setLoading(true);
+      showAlert('', 'success');
+      
+      const categoriesData = {
+        incomeSources: cleanedIncome,
+        expenseCategories: cleanedExpenses
+      };
+      
+      google.script.run
+        .withSuccessHandler(function(response) {
+          setLoading(false);
+          if (response.success) {
+            showAlert('✅ ' + response.message, 'success');
+          } else {
+            showAlert('❌ ' + response.error, 'error');
+          }
+        })
+        .withFailureHandler(function(error) {
+          setLoading(false);
+          showAlert('❌ Error: ' + error.message, 'error');
+        })
+        .saveCategories(categoriesData);
+    }
+  </script>
+</body>
+</html>

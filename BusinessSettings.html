@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    body { 
+      font-family: Arial, sans-serif; 
+      margin: 20px; 
+      background: #f9fafb;
+    }
+    
+    /* Loading overlay */
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255,255,255,0.95);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .loading-overlay.hidden {
+      display: none;
+    }
+    .loading-spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #4db8a8;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .loading-text {
+      margin-top: 20px;
+      color: #374151;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .form-group { 
+      margin-bottom: 15px; 
+    }
+    label { 
+      display: block; 
+      margin-bottom: 5px; 
+      font-weight: bold; 
+      color: #374151;
+      font-size: 14px;
+    }
+    input, select, textarea { 
+      width: 100%; 
+      padding: 10px; 
+      border: 2px solid #e5e7eb; 
+      border-radius: 6px; 
+      box-sizing: border-box;
+      font-size: 14px;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #4db8a8;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+    button { 
+      padding: 12px 20px; 
+      border: none; 
+      border-radius: 6px; 
+      cursor: pointer; 
+      margin: 5px 5px 5px 0; 
+      font-size: 14px;
+      font-weight: 600;
+      transition: transform 0.2s;
+    }
+    button:hover {
+      transform: translateY(-2px);
+    }
+    .btn-success { 
+      background: linear-gradient(135deg, #4db8a8 0%, #3a9688 100%); 
+      color: white; 
+    }
+    .btn-secondary { 
+      background: #6b7280; 
+      color: white; 
+    }
+    .btn-disabled { 
+      background: #cccccc !important; 
+      cursor: not-allowed !important; 
+      opacity: 0.6;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #e5e7eb;
+    }
+    .header h2 {
+      margin: 0;
+      color: #1f2937;
+      font-size: 20px;
+    }
+    .header p {
+      margin: 5px 0 0 0;
+      color: #6b7280;
+      font-size: 13px;
+    }
+    
+    .alert { 
+      padding: 12px; 
+      margin: 15px 0; 
+      border-radius: 6px; 
+      display: none;
+      font-size: 14px;
+    }
+    .alert-success { 
+      background: #d1fae5; 
+      color: #065f46; 
+      border: 2px solid #10b981; 
+    }
+    .alert-error { 
+      background: #fee2e2; 
+      color: #991b1b; 
+      border: 2px solid #ef4444; 
+    }
+    
+    .spinner { 
+      display: none; 
+      text-align: center; 
+      margin: 10px 0; 
+    }
+    .spinner-circle {
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #4db8a8;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .info-box {
+      background: #ecfdf5;
+      border-left: 4px solid #4db8a8;
+      padding: 12px;
+      margin: 15px 0;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Loading overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">Loading business information...</div>
+  </div>
+  
+  <div class="header">
+    <h2>🏢 Business Information</h2>
+    <p>Set up your business details</p>
+  </div>
+  
+  <div id="alert" class="alert"></div>
+  
+  <div class="info-box">
+    💡 This information is stored privately in your tracker and can be updated anytime.
+  </div>
+  
+  <form id="businessForm">
+    <div class="form-group">
+      <label for="businessName">Business Name *</label>
+      <input type="text" id="businessName" placeholder="Your Business LLC" required>
+    </div>
+    
+    <div class="form-group">
+      <label for="ownerName">Owner Name *</label>
+      <input type="text" id="ownerName" placeholder="John Doe" required>
+    </div>
+    
+    <div class="form-group">
+      <label for="email">Email</label>
+      <input type="email" id="email" placeholder="hello@yourbusiness.com">
+    </div>
+    
+    <div class="form-group">
+      <label for="phone">Phone</label>
+      <input type="tel" id="phone" placeholder="(555) 123-4567">
+    </div>
+    
+    <div class="form-group">
+      <label for="address">Business Address</label>
+      <textarea id="address" placeholder="123 Main St&#10;City, State ZIP"></textarea>
+    </div>
+    
+    <div class="form-group">
+      <label for="taxId">Tax ID / EIN (Optional)</label>
+      <input type="text" id="taxId" placeholder="12-3456789">
+    </div>
+    
+    <div class="form-group">
+      <label for="fiscalYearStart">Fiscal Year Start Month</label>
+      <select id="fiscalYearStart">
+        <option value="January">January</option>
+        <option value="February">February</option>
+        <option value="March">March</option>
+        <option value="April">April</option>
+        <option value="May">May</option>
+        <option value="June">June</option>
+        <option value="July">July</option>
+        <option value="August">August</option>
+        <option value="September">September</option>
+        <option value="October">October</option>
+        <option value="November">November</option>
+        <option value="December">December</option>
+      </select>
+    </div>
+    
+    <div class="spinner" id="loadingSpinner">
+      <div class="spinner-circle"></div>
+      <p>Saving...</p>
+    </div>
+    
+    <div>
+      <button type="submit" class="btn-success" id="saveBtn">💾 Save Information</button>
+      <button type="button" onclick="google.script.host.close()" class="btn-secondary">❌ Close</button>
+    </div>
+  </form>
+
+  <script>
+    // Load existing business info
+    google.script.run
+      .withSuccessHandler(loadBusinessInfo)
+      .withFailureHandler(function(error) {
+        document.getElementById('loadingOverlay').classList.add('hidden');
+        showAlert('Error loading business info: ' + error.message, 'error');
+      })
+      .getBusinessInfo();
+    
+    function loadBusinessInfo(response) {
+      // Hide loading overlay
+      document.getElementById('loadingOverlay').classList.add('hidden');
+      
+      if (response.success) {
+        const data = response.data;
+        document.getElementById('businessName').value = data.businessName || '';
+        document.getElementById('ownerName').value = data.ownerName || '';
+        document.getElementById('email').value = data.email || '';
+        document.getElementById('phone').value = data.phone || '';
+        document.getElementById('address').value = data.address || '';
+        document.getElementById('taxId').value = data.taxId || '';
+        document.getElementById('fiscalYearStart').value = data.fiscalYearStart || 'January';
+      }
+    }
+    
+    function showAlert(message, type) {
+      const alert = document.getElementById('alert');
+      alert.textContent = message;
+      alert.className = 'alert alert-' + type;
+      alert.style.display = 'block';
+      
+      if (type === 'success') {
+        setTimeout(() => {
+          alert.style.display = 'none';
+        }, 4000);
+      }
+    }
+    
+    function setLoading(isLoading) {
+      const spinner = document.getElementById('loadingSpinner');
+      const saveBtn = document.getElementById('saveBtn');
+      const formInputs = document.querySelectorAll('input, select, textarea, button');
+      
+      if (isLoading) {
+        spinner.style.display = 'block';
+        saveBtn.classList.add('btn-disabled');
+        formInputs.forEach(input => input.disabled = true);
+      } else {
+        spinner.style.display = 'none';
+        saveBtn.classList.remove('btn-disabled');
+        formInputs.forEach(input => input.disabled = false);
+      }
+    }
+    
+    document.getElementById('businessForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const businessData = {
+        businessName: document.getElementById('businessName').value,
+        ownerName: document.getElementById('ownerName').value,
+        email: document.getElementById('email').value,
+        phone: document.getElementById('phone').value,
+        address: document.getElementById('address').value,
+        taxId: document.getElementById('taxId').value,
+        fiscalYearStart: document.getElementById('fiscalYearStart').value
+      };
+      
+      if (!businessData.businessName || !businessData.ownerName) {
+        showAlert('❌ Please fill in Business Name and Owner Name', 'error');
+        return;
+      }
+      
+      setLoading(true);
+      showAlert('', 'success');
+      
+      google.script.run
+        .withSuccessHandler(function(response) {
+          setLoading(false);
+          if (response.success) {
+            showAlert('✅ ' + response.message, 'success');
+          } else {
+            showAlert('❌ ' + response.error, 'error');
+          }
+        })
+        .withFailureHandler(function(error) {
+          setLoading(false);
+          showAlert('❌ Error: ' + error.message, 'error');
+        })
+        .saveBusinessInfo(businessData);
+    });
+  </script>
+</body>
+</html>

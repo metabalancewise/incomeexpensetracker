@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    body { 
+      font-family: Arial, sans-serif; 
+      margin: 20px; 
+      background: #f9fafb;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .header h2 {
+      margin: 0;
+      color: #1f2937;
+      font-size: 20px;
+    }
+    
+    .type-selector {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      justify-content: center;
+    }
+    .type-btn {
+      padding: 12px 24px;
+      border: 2px solid #e5e7eb;
+      background: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .type-btn:hover {
+      border-color: #4db8a8;
+      background: #f0fdf4;
+    }
+    .type-btn.active {
+      border-color: #4db8a8;
+      background: #4db8a8;
+      color: white;
+    }
+    
+    .date-presets {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+    .preset-btn {
+      padding: 12px;
+      border: 2px solid #e5e7eb;
+      background: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      transition: all 0.2s;
+    }
+    .preset-btn:hover {
+      border-color: #4db8a8;
+      background: #f0fdf4;
+    }
+    .preset-btn.active {
+      border-color: #4db8a8;
+      background: #ecfdf5;
+      color: #065f46;
+    }
+    
+    .custom-dates {
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+    }
+    .date-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+      color: #374151;
+      font-size: 13px;
+    }
+    input[type="date"] {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #e5e7eb;
+      border-radius: 6px;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+    
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #4db8a8 0%, #3a9688 100%);
+      color: white;
+      margin-bottom: 10px;
+    }
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #374151;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 30px;
+      display: none;
+    }
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #4db8a8;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 15px;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div id="content">
+    <div class="header">
+      <h2>📝 Transaction Details</h2>
+    </div>
+    
+    <div class="type-selector">
+      <div class="type-btn" onclick="selectType('income', this)">💰 Income</div>
+      <div class="type-btn" onclick="selectType('expense', this)">💳 Expenses</div>
+      <div class="type-btn active" onclick="selectType('both', this)">📊 Both</div>
+    </div>
+    
+    <div class="date-presets">
+      <div class="preset-btn active" onclick="selectPreset('thisMonth', this)">This Month</div>
+      <div class="preset-btn" onclick="selectPreset('lastMonth', this)">Last Month</div>
+      <div class="preset-btn" onclick="selectPreset('thisQuarter', this)">This Quarter</div>
+      <div class="preset-btn" onclick="selectPreset('thisYear', this)">This Year</div>
+    </div>
+    
+    <div class="custom-dates">
+      <div class="date-row">
+        <div>
+          <label>Start Date</label>
+          <input type="date" id="startDate">
+        </div>
+        <div>
+          <label>End Date</label>
+          <input type="date" id="endDate">
+        </div>
+      </div>
+    </div>
+    
+    <button class="btn-primary" onclick="generateReport()">📄 Generate Report Sheet</button>
+    <button class="btn-secondary" onclick="google.script.host.close()">Cancel</button>
+  </div>
+  
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <div>Generating report...</div>
+  </div>
+
+  <script>
+    let currentType = 'both';
+    
+    // Initialize with current month
+    const today = new Date();
+    selectPreset('thisMonth');
+    
+    function formatDateForInput(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return year + '-' + month + '-' + day;
+    }
+    
+    function selectType(type, element) {
+      currentType = type;
+      document.querySelectorAll('.type-btn').forEach(btn => btn.classList.remove('active'));
+      element.classList.add('active');
+    }
+    
+    function selectPreset(preset, element) {
+      const today = new Date();
+      let startDate, endDate;
+      
+      document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+      if (element) element.classList.add('active');
+      
+      switch(preset) {
+        case 'thisMonth':
+          startDate = new Date(today.getFullYear(), today.getMonth(), 1);
+          endDate = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+          break;
+        case 'lastMonth':
+          startDate = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+          endDate = new Date(today.getFullYear(), today.getMonth(), 0);
+          break;
+        case 'thisQuarter':
+          const currentQ = Math.floor(today.getMonth() / 3);
+          startDate = new Date(today.getFullYear(), currentQ * 3, 1);
+          endDate = new Date(today.getFullYear(), (currentQ + 1) * 3, 0);
+          break;
+        case 'thisYear':
+          startDate = new Date(today.getFullYear(), 0, 1);
+          endDate = new Date(today.getFullYear(), 11, 31);
+          break;
+      }
+      
+      document.getElementById('startDate').value = formatDateForInput(startDate);
+      document.getElementById('endDate').value = formatDateForInput(endDate);
+    }
+    
+    function generateReport() {
+      const startDate = document.getElementById('startDate').value;
+      const endDate = document.getElementById('endDate').value;
+      
+      if (!startDate || !endDate) {
+        alert('Please select both dates');
+        return;
+      }
+      
+      document.getElementById('content').style.display = 'none';
+      document.getElementById('loading').style.display = 'block';
+      
+      google.script.run
+        .withSuccessHandler(function(response) {
+          if (response.success) {
+            google.script.host.close();
+          } else {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('content').style.display = 'block';
+            alert('Error: ' + response.error);
+          }
+        })
+        .withFailureHandler(function(error) {
+          document.getElementById('loading').style.display = 'none';
+          document.getElementById('content').style.display = 'block';
+          alert('Error: ' + error.message);
+        })
+        .generateDetailReport(startDate, endDate, currentType);
+    }
+  </script>
+</body>
+</html>
