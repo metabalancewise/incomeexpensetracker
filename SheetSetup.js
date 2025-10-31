@@ -272,45 +272,6 @@ function setupAllSheets() {
 
 
 /**
- * Creates a separator tab for visual organization
- */
-function createSeparatorTab(ss, name, color) {
-  let sheet = ss.getSheetByName(name);
-  
-  if (!sheet) {
-    sheet = ss.insertSheet(name);
-  } else {
-    sheet.clear();
-  }
-  
-  // Make it visually clear this is just a separator
-  sheet.getRange('A1:Z100')
-    .setBackground(color)
-    .setFontColor('#ffffff');
-  
-  sheet.getRange('E10:Q15').merge()
-    .setValue(name)
-    .setFontSize(48)
-    .setFontWeight('bold')
-    .setHorizontalAlignment('center')
-    .setVerticalAlignment('middle');
-  
-  sheet.getRange('E17:Q17').merge()
-    .setValue('← Use tabs below to navigate')
-    .setFontSize(18)
-    .setFontStyle('italic')
-    .setHorizontalAlignment('center');
-  
-  // Protect separator (read-only)
-  const protection = sheet.protect().setDescription('Separator Tab - Read Only');
-  protection.setWarningOnly(true);
-  
-  sheet.setTabColor(color);
-  
-  logDebug('createSeparatorTab', 'Created separator: ' + name);
-}
-
-/**
  * Creates the Categories sheet with deductibility percentages
  */
 function createCategoriesSheet(ss) {
@@ -1437,7 +1398,7 @@ function createWelcomeSheet() {
   // Bottom spacing
   sheet.setRowHeight(currentRow, 30);
   
-  logInfo('createWelcomeSheet', 'Welcome sheet created (Etsy version - no license)');
+  logInfo('createWelcomeSheet', 'Welcome sheet created successfully');
 }
 /**
  * Creates a separator tab for visual organization

@@ -59,17 +59,17 @@ function prepareTemplateForDistribution() {
 }
 
 /**
- * Shows first-time setup screen (ONLY if licensed)
+ * Shows first-time setup screen
+ * Note: Currently disabled - FirstTimeSetup.html not implemented yet
  */
 function showFirstTimeSetup() {
-  if (!checkLicenseOrPrompt()) return;
-  
-  const html = HtmlService.createTemplateFromFile('FirstTimeSetup')
-    .evaluate()
-    .setWidth(750)
-    .setHeight(750);
-  SpreadsheetApp.getUi().showModalDialog(html, 'Welcome to Your Income & Expense Tracker');
-  logDebug('showFirstTimeSetup', 'First-time setup screen opened');
+  // TODO: Implement first-time setup wizard
+  SpreadsheetApp.getUi().alert(
+    'Setup Wizard',
+    'Please use the "🚀 START HERE" sheet to begin setup.',
+    SpreadsheetApp.getUi().ButtonSet.OK
+  );
+  logDebug('showFirstTimeSetup', 'Redirected to START HERE sheet');
 }
 
 /**
@@ -92,12 +92,10 @@ function onInstall(e) {
 }
 
 /**
- * Creates custom menu when spreadsheet opens (NO LICENSE CHECK - ETSY VERSION)
+ * Creates custom menu when spreadsheet opens
  */
 function onOpen() {
   const ui = SpreadsheetApp.getUi();
-  
-  // Full menu - no license required for Etsy version
   ui.createMenu('💰 Tracker')
     .addItem('⚡ Quick Entry', 'showQuickEntryDialog')
     .addItem('📋 Bulk Entry', 'showBulkEntryDialog')
@@ -123,7 +121,7 @@ function onOpen() {
     .addItem('🔄 Refresh Expense Categories', 'refreshDashboardExpenseBreakdown')
     .addToUi();
   
-  logInfo('onOpen', 'Menu created (Etsy version - no license check)');
+  logInfo('onOpen', 'Menu created successfully');
 }
 
 
@@ -796,75 +794,6 @@ function showReportsMenu() {
   `).setWidth(350).setHeight(320);
   
   SpreadsheetApp.getUi().showModalDialog(html, '📊 Reports Menu');
-}
-/**
- * Shows reports menu (for dashboard Reports button)
- */
-function showReportsMenu() {
-  const html = HtmlService.createHtmlOutput(`
-    <style>
-      body { 
-        font-family: Arial, sans-serif; 
-        margin: 0;
-        padding: 20px;
-        background: #f9fafb;
-      }
-      h2 {
-        color: #4db8a8;
-        margin: 0 0 20px 0;
-        text-align: center;
-      }
-      .button-container {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-      }
-      button {
-        padding: 18px;
-        border: none;
-        border-radius: 8px;
-        font-size: 15px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.2s;
-        color: white;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-      }
-      button:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
-      }
-      .btn-1 { background: linear-gradient(135deg, #4db8a8 0%, #3a9688 100%); }
-      .btn-2 { background: linear-gradient(135deg, #f7941d 0%, #e68519 100%); }
-      .btn-3 { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
-      .btn-cancel { 
-        background: #e5e7eb; 
-        color: #374151;
-        margin-top: 10px;
-      }
-    </style>
-    <h2>📊 Generate Report</h2>
-    <div class="button-container">
-      <button class="btn-1" onclick="runReport('pl')">💰 Profit & Loss Statement</button>
-      <button class="btn-2" onclick="runReport('category')">📈 Category Breakdown</button>
-      <button class="btn-3" onclick="runReport('detail')">📝 Transaction Details</button>
-      <button class="btn-cancel" onclick="google.script.host.close()">Cancel</button>
-    </div>
-    <script>
-      function runReport(type) {
-        if (type === 'pl') {
-          google.script.run.showProfitLossReport();
-        } else if (type === 'category') {
-          google.script.run.showCategoryBreakdown();
-        } else if (type === 'detail') {
-          google.script.run.showDetailReport();
-        }
-        google.script.host.close();
-      }
-    </script>
-  `).setWidth(350).setHeight(320);
-  
-  SpreadsheetApp.getUi().showModalDialog(html, '📊 Reports Menu');
   logDebug('showReportsMenu', 'Reports menu opened');
 }
 /**
@@ -927,35 +856,6 @@ function setDashboardDateRange(startDate, endDate) {
     
   } catch (error) {
     logError('setDashboardDateRange', 'Failed to update date range', error.message);
-    return { success: false, error: error.message };
-  }
-}
-
-/**
- * Updates the dashboard month value
- */
-function setDashboardMonth(monthYear) {
-  try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const dashboard = ss.getSheetByName('Dashboard');
-    
-    if (!dashboard) {
-      return { success: false, error: 'Dashboard not found' };
-    }
-    
-    // Update cell B3 with selected month
-    dashboard.getRange('B3').setValue(monthYear);
-    
-    // Refresh dashboard
-    SpreadsheetApp.flush();
-    
-    SpreadsheetApp.getActiveSpreadsheet().toast('✅ Dashboard updated to ' + monthYear, 'Success', 3);
-    
-    logInfo('setDashboardMonth', 'Dashboard month updated', { month: monthYear });
-    return { success: true };
-    
-  } catch (error) {
-    logError('setDashboardMonth', 'Failed to update month', error.message);
     return { success: false, error: error.message };
   }
 }
